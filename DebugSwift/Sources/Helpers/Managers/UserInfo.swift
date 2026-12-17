@@ -98,7 +98,10 @@ public enum UserInfo {
             return nil
         }
 
-        return Info(title: "App Version:", detail: version)
+        return Info(
+            title: "App Version:",
+            detail: "\(version) (\(NSLocalizedString("timo_app_version", comment: "")))"
+        )
     }
 
     static func getAppBuildInfo() -> Info? {

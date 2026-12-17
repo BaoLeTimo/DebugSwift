@@ -96,6 +96,7 @@ final class NetworkViewController: BaseController, MainFeatureType {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         loadCurrentModeData()
+        scrollToNewestRequest()
         addNavigationButtons()
         startStatsTimer()
         updateFilterButtonAppearance()
@@ -139,7 +140,7 @@ final class NetworkViewController: BaseController, MainFeatureType {
             let matchedResponseModifier = notification.userInfo?["matchedResponseModifier"] as? Bool ?? false
             MainActor.assumeIsolated {
                 self?.reloadHttp(
-                    needScrollToEnd: false,
+                    needScrollToNewest: false,
                     success: success,
                     matchedResponseModifier: matchedResponseModifier
                 )
@@ -160,7 +161,7 @@ final class NetworkViewController: BaseController, MainFeatureType {
     }
 
     func reloadHttp(
-        needScrollToEnd: Bool = false,
+        needScrollToNewest: Bool = false,
         success: Bool = true,
         matchedResponseModifier: Bool = false
     ) {
@@ -178,8 +179,8 @@ final class NetworkViewController: BaseController, MainFeatureType {
         // Use batch updates for better performance
         reloadTableView()
 
-        if needScrollToEnd {
-            scrollToBottom()
+        if needScrollToNewest {
+            scrollToNewestRequest()
         }
     }
     
@@ -508,16 +509,12 @@ final class NetworkViewController: BaseController, MainFeatureType {
         ])
     }
 
-    private func scrollToBottom() {
-        if tableView.numberOfSections > 0 {
-            let lastSection = tableView.numberOfSections - 1
-            let lastRow = tableView.numberOfRows(inSection: lastSection) - 1
+    private func scrollToNewestRequest() {
+        guard currentMode == .http || currentMode == .webview,
+              tableView.numberOfSections > 0,
+              tableView.numberOfRows(inSection: 0) > 0 else { return }
 
-            if lastRow >= 0 {
-                let indexPath = IndexPath(row: lastRow, section: lastSection)
-                tableView.scrollToRow(at: indexPath, at: .bottom, animated: false)
-            }
-        }
+        tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: false)
     }
 
     private func addNavigationButtons() {

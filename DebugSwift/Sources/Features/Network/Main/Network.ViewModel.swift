@@ -13,7 +13,7 @@ final class NetworkViewModel {
     var firstIn = true
     var reloadDataFinish = true
 
-    var models = HttpDatasource.shared.httpModels
+    var models = Array(HttpDatasource.shared.httpModels.reversed())
     var cacheModels = [HttpModel]()
     var searchModels = [HttpModel]()
     var filteredModels = [HttpModel]()
